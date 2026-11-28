@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import uniamerica.tasksq_back_end.dto.request.RoleRequest;
 import uniamerica.tasksq_back_end.dto.response.RoleResponse;
@@ -20,6 +21,7 @@ public class RoleController {
 
     private final RoleService servicoCargo;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<RoleResponse> save(@Valid @RequestBody RoleRequest dados) {
         RoleResponse resposta = servicoCargo.save(dados);
@@ -36,6 +38,7 @@ public class RoleController {
         return ResponseEntity.ok(servicoCargo.findById(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<RoleResponse> update(
             @PathVariable @Positive Long id,
@@ -43,6 +46,7 @@ public class RoleController {
         return ResponseEntity.ok(servicoCargo.update(id, dados));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable @Positive Long id) {
         servicoCargo.delete(id);
