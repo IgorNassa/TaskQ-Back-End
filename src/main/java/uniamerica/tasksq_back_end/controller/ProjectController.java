@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import java.net.URI;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import uniamerica.tasksq_back_end.dto.mapper.ProjectMapper;
 import uniamerica.tasksq_back_end.dto.request.ProjectRequest;
@@ -27,6 +28,7 @@ public class ProjectController {
         this.projectMapper = projectMapper;
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @permissao.ehOProprioUsuario(#request.ownerId())")
     @PostMapping("create")
     public ResponseEntity<ProjectResponse> create(@Valid @RequestBody ProjectRequest request){
         Project project = projectMapper.toEntity(request);
@@ -44,18 +46,21 @@ public class ProjectController {
         return ResponseEntity.ok(projectMapper.toResponse(project));
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @permissao.ehDonoDoProjeto(#id)")
     @PutMapping("update/{id}") public ResponseEntity<ProjectResponse> update( @PathVariable @Positive Long id, @Valid @RequestBody ProjectRequest request){
         Project project = projectService.findById(id);
         projectMapper.updateEntity(request, project);
         return ResponseEntity.ok(projectMapper.toResponse(projectService.updateProject(project)));
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @permissao.ehDonoDoProjeto(#id)")
     @DeleteMapping("delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable @Positive Long id){
         projectService.deleteProject(id);
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @permissao.ehDonoDoProjeto(#id)")
     @PutMapping("/start/{id}")
     public ResponseEntity<ProjectResponse> started(@PathVariable @Positive Long id) {
         Project project = projectService.startProject(id);
@@ -64,6 +69,7 @@ public class ProjectController {
         return ResponseEntity.ok(response);
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @permissao.ehDonoDoProjeto(#id)")
     @PutMapping("/completed/{id}")
     public ResponseEntity<ProjectResponse> completed(@PathVariable @Positive Long id) {
         Project project = projectService.completedProject(id);

@@ -13,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import uniamerica.tasksq_back_end.dto.mapper.UserMapper;
 import uniamerica.tasksq_back_end.dto.request.PasswordUpdateRequest;
+import uniamerica.tasksq_back_end.dto.request.PerfilUpdateRequest;
 import uniamerica.tasksq_back_end.dto.request.UserRequest;
 import uniamerica.tasksq_back_end.dto.request.UserUpdateRequest;
 import uniamerica.tasksq_back_end.dto.response.UserResponse;
+import uniamerica.tasksq_back_end.dto.response.UsuarioDiretorioResponse;
 import uniamerica.tasksq_back_end.entity.Role;
 import uniamerica.tasksq_back_end.entity.User;
 import uniamerica.tasksq_back_end.entity.enums.UserStatus;
@@ -59,6 +61,17 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
+    public List<UsuarioDiretorioResponse> listDirectory() {
+        return repositorioUsuario.findByStatusOrderByNomeAsc(UserStatus.ATIVO).stream()
+                .map(usuario -> new UsuarioDiretorioResponse(
+                        usuario.getId(),
+                        usuario.getNome(),
+                        usuario.getCargo().getNome(),
+                        usuario.getUrlAvatar()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public UserResponse findById(Long id) {
         return mapeadorUsuario.toResponse(findUser(id));
     }
@@ -84,6 +97,13 @@ public class UserService {
     public void updatePassword(Long id, PasswordUpdateRequest dados) {
         User usuario = findUser(id);
         usuario.setSenhaHash(encodePassword(dados.senha()));
+    }
+
+    @Transactional
+    public UserResponse updateProfile(Long id, PerfilUpdateRequest dados) {
+        User usuario = findUser(id);
+        usuario.setPerfil(dados.perfil());
+        return mapeadorUsuario.toResponse(usuario);
     }
 
     @Transactional
