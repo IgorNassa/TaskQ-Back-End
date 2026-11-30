@@ -45,14 +45,6 @@ public class PermissaoService {
     }
 
     @Transactional(readOnly = true)
-    public boolean podeCriarTarefa(Long criadorId, Long projetoId) {
-        if (criadorId != null) {
-            return ehOProprioUsuario(criadorId);
-        }
-        return projetoId == null || ehDonoDoProjeto(projetoId);
-    }
-
-    @Transactional(readOnly = true)
     public boolean podeAlterarTarefa(Long tarefaId) {
         if (tarefaId == null) {
             return true;
@@ -72,7 +64,7 @@ public class PermissaoService {
     @Transactional(readOnly = true)
     public boolean podeConcluirTarefa(Long tarefaId) {
         return taskRepository.findById(tarefaId)
-                .map(tarefa -> tarefa.getProject() != null ? ehDonoDoProjetoDaTarefa(tarefa) : ehCriador(tarefa))
+                .map(tarefa -> ehResponsavel(tarefa) || (tarefa.getProject() != null ? ehDonoDoProjetoDaTarefa(tarefa) : ehCriador(tarefa)))
                 .orElse(true);
     }
 

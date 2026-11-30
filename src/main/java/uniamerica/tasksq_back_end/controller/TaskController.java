@@ -27,7 +27,7 @@ public class TaskController {
         this.taskMapper = taskMapper;
     }
 
-    @PreAuthorize("hasRole('ADMIN') or @permissao.podeCriarTarefa(#request.creatorId(), #request.projectId())")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("create")
     public ResponseEntity<TaskResponse> create(@Valid @RequestBody TaskRequest request){
         Task task = taskMapper.toEntity(request);

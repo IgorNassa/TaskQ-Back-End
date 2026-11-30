@@ -28,7 +28,7 @@ public class ProjectController {
         this.projectMapper = projectMapper;
     }
 
-    @PreAuthorize("hasRole('ADMIN') or @permissao.ehOProprioUsuario(#request.ownerId())")
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("create")
     public ResponseEntity<ProjectResponse> create(@Valid @RequestBody ProjectRequest request){
         Project project = projectMapper.toEntity(request);
